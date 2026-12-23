@@ -31,6 +31,39 @@ th{background:#f5f8fc;color:#334155}td:first-child,th:first-child{text-align:rig
 footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 @media(max-width:600px){header{padding:18px 14px}.wrap{padding:12px}h1{font-size:18px}.panel{padding:12px}}
 </style>
+ <!doctype html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متوسطة شهداء الدجيل للبنين | نظام الدرجات</title>
+<style>
+:root{--navy:#17324d;--blue:#2563eb;--bg:#f3f6fa;--line:#dce4ee;--muted:#64748b;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#172033}
+header{background:linear-gradient(120deg,#17324d,#24577c);color:white;padding:24px 18px}
+.wrap{max-width:1100px;margin:auto;padding:18px}
+h1{font-size:22px;margin:0 0 7px}header p{margin:0;color:#dce9f5}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+button,select,input{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;cursor:pointer}
+button.secondary{background:#e7eef7;color:#17324d}button.danger{background:#b91c1c}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #17324d0a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:9px 0 5px}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#eaf2ff;color:#1d4ed8;border-radius:30px;padding:5px 10px;font-size:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tabs button.active{background:var(--navy);color:white}
+table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:center;font-size:13px}
+th{background:#f5f8fc;color:#334155}td:first-child,th:first-child{text-align:right}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.small{font-size:12px}.stat{font-size:26px;font-weight:bold;color:var(--navy)}
+.notice{background:#fff7e6;border:1px solid #f2d28b;color:#7c4a03;padding:12px;border-radius:10px;font-size:13px;line-height:1.7}
+.hidden{display:none!important}.login{max-width:440px;margin:35px auto}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:600px){header{padding:18px 14px}.wrap{padding:12px}h1{font-size:18px}.panel{padding:12px}}
+</style>
 </head>
 <body>
 <header><div class="wrap"><h1>متوسطة شهداء الدجيل للبنين</h1><p>نظام إدارة الدرجات الإلكتروني</p></div></header>
@@ -162,5 +195,138 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</script>
+</body></html>
+
+</head>
+<body>
+<header><div class="wrap"><h1>متوسطة شهداء الدجيل للبنين</h1><p>نظام إدارة الدرجات الإلكتروني</p></div></header>
+<div class="wrap">
+<div id="login" class="panel login">
+<h2>تسجيل الدخول التجريبي</h2>
+<p class="muted">هذه نسخة أولية للتجربة على هذا الجهاز.</p>
+<label>نوع الحساب</label><select id="role"><option value="admin">مدير المدرسة (تجريبي)</option><option value="teacher">مدرس (تجريبي)</option></select>
+<label>اسم المستخدم</label><input id="username" value="admin" placeholder="اسم المستخدم">
+<label>كلمة المرور</label><input id="password" type="password" value="1234" placeholder="كلمة المرور">
+<button style="width:100%;margin-top:14px" onclick="login()">دخول</button>
+<p class="muted small">بيانات الدخول التجريبية: المدير admin / 1234 — المدرس teacher / 1234</p>
+</div>
+<div id="app" class="hidden">
+<div class="panel row" style="align-items:center"><div><b id="welcome">لوحة الإدارة</b><div class="muted" id="rolelabel"></div></div><button class="secondary" onclick="logout()">تسجيل الخروج</button></div>
+<nav id="adminNav" class="tabs">
+<button class="active" onclick="showTab('grades',this)">الدرجات</button>
+<button onclick="showTab('students',this)">الطلاب</button>
+<button onclick="showTab('teachers',this)">المدرسون والتكليفات</button>
+</nav>
+<section id="grades" class="panel">
+<h2>سجل الدرجات</h2>
+<div class="row">
+<div><label>الصف</label><select id="grade" onchange="refreshAll()"><option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option></select></div>
+<div><label>الشعبة</label><select id="section" onchange="refreshAll()"><option>أ</option><option>ب</option><option>ج</option><option>د</option></select></div>
+<div><label>المادة</label><select id="subject" onchange="refreshAll()"></select></div>
+</div>
+<div class="row" style="margin:12px 0">
+<div><span class="pill" id="assignment">كل المواد — وضع المدير</span></div>
+<div><button class="secondary" onclick="addSubject()">إضافة مادة</button></div>
+</div>
+<div class="notice" style="margin-bottom:12px">يدخل المدرس معدلات الفصل الأول ونصف السنة والفصل الثاني والدرجة التحريرية. يحسب النظام السعي السنوي = مجموع المعدلات الثلاثة ÷ 3، والنهائية = (السعي السنوي + التحريرية) ÷ 2.</div>
+<div class="tablewrap"><table><thead><tr><th>اسم الطالب</th><th>الفصل الأول</th><th>نصف السنة</th><th>الفصل الثاني</th><th>السعي السنوي</th><th>التحريرية</th><th>النهائية</th></tr></thead><tbody id="gradeRows"></tbody></table></div>
+<div class="row" style="margin-top:12px"><button onclick="saveGrades()">حفظ الدرجات</button><button class="secondary" onclick="window.print()">طباعة</button></div>
+</section>
+<section id="students" class="panel hidden">
+<h2>إدارة أسماء الطلاب — صلاحية المدير فقط</h2>
+<p class="muted">المدير وحده يضيف أسماء الطلاب أو يعدّل قوائمهم ويحذفهم. المدرس يشاهد طلاب الشعب المكلف بها فقط ولا يغيّر قوائم الطلاب.</p>
+<div class="row">
+<div><label>الصف</label><select id="sgrade"><option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option></select></div>
+<div><label>الشعبة</label><select id="ssection"><option>أ</option><option>ب</option><option>ج</option><option>د</option></select></div>
+<div><label>اسم الطالب</label><input id="studentName" placeholder="اكتب اسم الطالب"></div>
+<div><button onclick="addStudent()">إضافة الطالب</button></div>
+</div>
+<div id="studentList" style="margin-top:14px"></div>
+</section>
+<section id="teachers" class="panel hidden">
+<h2>المدرسون وتوزيع المواد</h2>
+<div class="notice">في النسخة التجريبية، تُحفظ البيانات على هذا المتصفح فقط. صلاحيات الدخول هنا للعرض والتجربة وليست حماية فعلية للنشر.</div>
+<div class="grid">
+<div><label>اسم المدرس</label><input id="tname" placeholder="اسم المدرس"></div>
+<div><label>اسم المستخدم</label><input id="tuser" placeholder="مثلاً teacher2"></div>
+<div><label>كلمة المرور التجريبية</label><input id="tpass" placeholder="كلمة مرور"></div>
+<div><label>المادة</label><select id="tsubject"></select></div>
+<div><label>الصف</label><select id="tgrade"><option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option></select></div>
+<div><label>الشعبة</label><select id="tsection"><option>أ</option><option>ب</option><option>ج</option><option>د</option></select></div>
+</div>
+<button style="margin-top:12px" onclick="addTeacher()">إضافة مدرس وتكليفه</button>
+<div id="teacherList" style="margin-top:14px"></div>
+</section>
+</div>
+<footer>نسخة أولية تجريبية — يلزم ربطها بخادم وقاعدة بيانات آمنة قبل الاستخدام الرسمي.</footer>
+</div>
+<script>
+const subjectsDefault=['التربية الإسلامية','اللغة العربية','اللغة الإنكليزية','الرياضيات','الأحياء','الكيمياء','الفيزياء','الأخلاقية','التربية الرياضية','التربية الفنية'];
+let data=JSON.parse(localStorage.getItem('schoolDemo')||'null')||{students:{},grades:{},teachers:[],subjects:subjectsDefault};
+// Keep the requested official subject order, followed by any extra custom subjects.
+data.subjects=[...subjectsDefault,...(data.subjects||[]).filter(x=>!subjectsDefault.includes(x))];
+let current=null;
+const key=(g,s)=>g+'|'+s;
+function persist(){localStorage.setItem('schoolDemo',JSON.stringify(data))}
+function login(){
+ const role=document.getElementById('role').value,u=document.getElementById('username').value.trim(),p=document.getElementById('password').value;
+ if(p!=='1234' && !(data.teachers||[]).some(t=>t.user===u&&t.pass===p)){alert('بيانات الدخول التجريبية غير صحيحة');return}
+ if(role==='admin'&&u!=='admin'){alert('استخدم admin للدخول التجريبي كمدير');return}
+ if(role==='teacher'){
+  const t=data.teachers.find(x=>x.user===u&&x.pass===p);
+  if(!t&&u!=='teacher'){alert('حساب المدرس غير موجود. أضفه من حساب المدير أولاً.');return}
+  current=t||{name:'مدرس تجريبي',user:'teacher',subject:'التربية الإسلامية',grade:'الأول المتوسط',section:'أ'};
+ } else current={name:'مدير المدرسة',role:'admin'};
+ document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');
+ document.getElementById('welcome').textContent='مرحباً، '+current.name;
+ document.getElementById('rolelabel').textContent=current.role==='admin'?'صلاحية مدير المدرسة':'مدرس — '+current.subject+' — '+current.grade+' / '+current.section;
+ document.getElementById('adminNav').classList.toggle('hidden',current.role!=='admin');
+ if(current.role!=='admin'){['grade','section','subject'].forEach(id=>document.getElementById(id).disabled=true);document.getElementById('grade').value=current.grade;document.getElementById('section').value=current.section;}
+ refreshAll();showTab('grades',document.querySelector('#adminNav button'));
+}
+function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}
+function showTab(id,btn){['grades','students','teachers'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('#adminNav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
+function fillSubjects(){let opts=data.subjects.map(x=>`<option>${esc(x)}</option>`).join('');['subject','tsubject'].forEach(id=>document.getElementById(id).innerHTML=opts)}
+function refreshAll(){fillSubjects();if(current&&current.role!=='admin')document.getElementById('subject').value=current.subject;renderGrades();renderStudents();renderTeachers();document.getElementById('assignment').textContent=current?.role==='admin'?'كل المواد — وضع المدير':'تكليفك: '+current.subject}
+function gradeKey(){return [document.getElementById('grade').value,document.getElementById('section').value,document.getElementById('subject').value].join('|')}
+function renderGrades(){
+ let g=document.getElementById('grade').value,s=document.getElementById('section').value,sub=document.getElementById('subject').value;
+ let names=data.students[key(g,s)]||[];let rec=data.grades[gradeKey()]||{};
+ document.getElementById('gradeRows').innerHTML=names.length?names.map((n,i)=>{let r=rec[n]||{};let sa=avg(r.a,r.b,r.c),fin=avg(sa,r.d);return `<tr><td>${esc(n)}</td>${['a','b','c'].map(k=>`<td><input aria-label="${k}" type="number" min="0" max="100" value="${val(r[k])}" data-name="${attr(n)}" data-k="${k}" style="width:76px" ${canEdit()?'':'disabled'}></td>`).join('')}<td>${sa===null?'—':sa.toFixed(2)}</td><td><input type="number" min="0" max="100" value="${val(r.d)}" data-name="${attr(n)}" data-k="d" style="width:76px" ${canEdit()?'':'disabled'}></td><td>${fin===null?'—':fin.toFixed(2)}</td></tr>`}).join(''):'<tr><td colspan="7">لا توجد أسماء طلاب في هذه الشعبة. أضف الطلاب من تبويب إدارة الطلاب.</td></tr>';
+}
+function canEdit(){if(!current)return false;if(current.role==='admin')return true;return current.grade===document.getElementById('grade').value&&current.section===document.getElementById('section').value&&current.subject===document.getElementById('subject').value}
+function avg(...v){if(v.some(x=>x===undefined||x===null||x===''))return null;let a=v.map(Number);if(a.some(x=>!Number.isFinite(x)))return null;return a.reduce((x,y)=>x+y,0)/a.length}
+function val(v){return v===undefined||v===null?'':v}
+function saveGrades(){
+ if(!canEdit()){alert('ليس لديك تكليف بهذه المادة أو الشعبة');return}
+ let k=gradeKey(),rec=data.grades[k]||{};
+ document.querySelectorAll('#gradeRows input').forEach(inp=>{let n=inp.dataset.name,field=inp.dataset.k;rec[n]=rec[n]||{};rec[n][field]=inp.value===''?null:Number(inp.value)});
+ data.grades[k]=rec;persist();renderGrades();alert('تم حفظ الدرجات في هذا الجهاز (نسخة تجريبية).');
+}
+function addStudent(){if(!current||current.role!=='admin'){alert('إضافة الطلاب من صلاحية المدير فقط');return}let g=document.getElementById('sgrade').value,s=document.getElementById('ssection').value,n=document.getElementById('studentName').value.trim();if(!n)return alert('اكتب اسم الطالب');let a=data.students[key(g,s)]||[];if(a.includes(n))return alert('الطالب موجود مسبقاً');a.push(n);data.students[key(g,s)]=a;document.getElementById('studentName').value='';persist();renderStudents();renderGrades()}
+function renderStudents(){
+ let box=document.getElementById('students');
+ if(current?.role!=='admin'){box.classList.add('hidden');return}
+ box.classList.remove('hidden');
+ let g=document.getElementById('sgrade').value,s=document.getElementById('ssection').value,a=data.students[key(g,s)]||[];
+ document.getElementById('studentList').innerHTML='<h3>'+g+' — الشعبة '+s+'</h3>'+(a.length?a.map((n,i)=>`<div class="row" style="padding:7px;border-bottom:1px solid #eee"><div>${i+1}. ${esc(n)}</div><button class="danger" onclick="removeStudent('${attr(g)}','${attr(s)}','${attr(n)}')">حذف</button></div>`).join(''):'<p class="muted">لا يوجد طلاب مضافون.</p>')
+}
+function removeStudent(g,s,n){if(!current||current.role!=='admin'){alert('حذف الطلاب من صلاحية المدير فقط');return}if(!confirm('حذف الطالب من القائمة؟'))return;data.students[key(g,s)]=(data.students[key(g,s)]||[]).filter(x=>x!==n);persist();renderStudents();renderGrades()}
+function addSubject(){if(current?.role!=='admin')return;let n=prompt('اسم المادة الجديدة:');if(n&&n.trim()&&!data.subjects.includes(n.trim())){data.subjects.push(n.trim());persist();refreshAll()}}
+function addTeacher(){if(current?.role!=='admin')return;let t={name:document.getElementById('tname').value.trim(),user:document.getElementById('tuser').value.trim(),pass:document.getElementById('tpass').value,subject:document.getElementById('tsubject').value,grade:document.getElementById('tgrade').value,section:document.getElementById('tsection').value};if(!t.name||!t.user||!t.pass)return alert('أكمل بيانات المدرس');if(t.user==='admin'||data.teachers.some(x=>x.user===t.user))return alert('اسم المستخدم مستخدم مسبقاً');data.teachers.push(t);persist();['tname','tuser','tpass'].forEach(id=>document.getElementById(id).value='');renderTeachers();alert('أضيف المدرس وتكليفه.')}
+function renderTeachers(){document.getElementById('teacherList').innerHTML=data.teachers.length?'<div class="tablewrap"><table><thead><tr><th>المدرس</th><th>اسم المستخدم</th><th>المادة</th><th>الصف</th><th>الشعبة</th></tr></thead><tbody>'+data.teachers.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.user)}</td><td>${esc(t.subject)}</td><td>${esc(t.grade)}</td><td>${esc(t.section)}</td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">لم تتم إضافة مدرسين بعد.</p>'}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function attr(x){return esc(x).replace(/`/g,'&#96;')}
+fillSubjects();
+document.getElementById('sgrade').addEventListener('change',renderStudents);document.getElementById('ssection').addEventListener('change',renderStudents);
+ const SUPABASE_URL = 'https://pcbxmrjiqtotlnslgxlc.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_a3u9WzB-G6F6GfxAjKhE4Q_cAOpifPe';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 </script>
 </body></html>
