@@ -40,7 +40,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 <p class="muted">هذه نسخة أولية للتجربة على هذا الجهاز.</p>
 <label>نوع الحساب</label><select id="role"><option value="admin">مدير المدرسة (تجريبي)</option><option value="teacher">مدرس (تجريبي)</option></select>
 <label>اسم المستخدم</label><input id="username" value="admin" placeholder="اسم المستخدم">
-<label>كلمة المرور</label><input id="password" type="password" value="1234" placeholder="كلمة المرور">
+<label>كلمة المرور</label><input id="password" typeض="password" value="1234" placeholder="كلمة المرور">
 <button style="width:100%;margin-top:14px" onclick="login()">دخول</button>
 <p class="muted small">بيانات الدخول التجريبية: المدير admin / 1234 — المدرس teacher / 1234</p>
 </div>
@@ -153,5 +153,13 @@ function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function attr(x){return esc(x).replace(/`/g,'&#96;')}
 fillSubjects();
 document.getElementById('sgrade').addEventListener('change',renderStudents);document.getElementById('ssection').addEventListener('change',renderStudents);
+ const SUPABASE_URL = 'https://pcbxmrjiqtotlnslgxlc.supabase.co';
+
+const SUPABASE_KEY = sb_publishable_a3u9WzB-G6F6GfxAjKhE4Q_cAOpifPe
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 </script>
 </body></html>
