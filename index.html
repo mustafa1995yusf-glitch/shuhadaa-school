@@ -294,11 +294,17 @@ function persist(){localStorage.setItem('schoolDemo',JSON.stringify(data))}
   .eq('id',authData.user.id)
   .single();
 
- if(profileError||!profile){
-  alert('لم يتم العثور على ملف المستخدم في profiles');
-  await db.auth.signOut();
-  return;
- }
+ if(profileError){
+ alert('خطأ قراءة الملف: '+profileError.message);
+ await db.auth.signOut();
+ return;
+}
+
+if(!profile){
+ alert('الحساب غير موجود في profiles');
+ await db.auth.signOut();
+ return;
+}
 
  current={
   name:profile.full_name,
