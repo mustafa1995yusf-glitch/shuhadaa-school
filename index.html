@@ -151,7 +151,12 @@ function login(){
  if(current.role!=='admin'){['grade','section','subject'].forEach(id=>document.getElementById(id).disabled=true);document.getElementById('grade').value=current.grade;document.getElementById('section').value=current.section;}
  refreshAll();showTab('grades',document.querySelector('#adminNav button'));
 }
-function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}
+async function logout(){
+ await db.auth.signOut();
+ current=null;
+ document.getElementById('app').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
+}
 function showTab(id,btn){['grades','students','teachers'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('#adminNav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
 function fillSubjects(){let opts=data.subjects.map(x=>`<option>${esc(x)}</option>`).join('');['subject','tsubject'].forEach(id=>document.getElementById(id).innerHTML=opts)}
 function refreshAll(){fillSubjects();if(current&&current.role!=='admin')document.getElementById('subject').value=current.subject;renderGrades();renderStudents();renderTeachers();document.getElementById('assignment').textContent=current?.role==='admin'?'كل المواد — وضع المدير':'تكليفك: '+current.subject}
@@ -269,21 +274,70 @@ data.subjects=[...subjectsDefault,...(data.subjects||[]).filter(x=>!subjectsDefa
 let current=null;
 const key=(g,s)=>g+'|'+s;
 function persist(){localStorage.setItem('schoolDemo',JSON.stringify(data))}
-function login(){
- const role=document.getElementById('role').value,u=document.getElementById('username').value.trim(),p=document.getElementById('password').value;
- if(p!=='1234' && !(data.teachers||[]).some(t=>t.user===u&&t.pass===p)){alert('بيانات الدخول التجريبية غير صحيحة');return}
- if(role==='admin'&&u!=='admin'){alert('استخدم admin للدخول التجريبي كمدير');return}
- if(role==='teacher'){
-  const t=data.teachers.find(x=>x.user===u&&x.pass===p);
-  if(!t&&u!=='teacher'){alert('حساب المدرس غير موجود. أضفه من حساب المدير أولاً.');return}
-  current=t||{name:'مدرس تجريبي',user:'teacher',subject:'التربية الإسلامية',grade:'الأول المتوسط',section:'أ'};
- } else current={name:'مدير المدرسة',role:'admin'};
- document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');
+ async function login(){
+ const u=document.getElementById('username').value.trim();
+ const p=document.getElementById('password').value;
+
+ const {data:authData,error:authError}=await db.auth.signInWithPassword({
+  email:u,
+  password:p
+ });
+
+ if(authError){
+  alert('فشل تسجيل الدخول: '+authError.message);
+  return;
+ }
+
+ const {data:profile,error:profileError}=await db
+  .from('profiles')
+  .select('*')
+  .eq('id',authData.user.id)
+  .single();
+
+ if(profileError||!profile){
+  alert('لم يتم العثور على ملف المستخدم في profiles');
+  await db.auth.signOut();
+  return;
+ }
+
+ current={
+  name:profile.full_name,
+  role:profile.role,
+  teacher_id:profile.teacher_id
+ };
+
+ if(current.role==='teacher'){
+  const {data:assignments,error}=await db
+   .from('assignments')
+   .select('*')
+   .eq('teacher_id',profile.teacher_id);
+
+  if(error||!assignments||assignments.length===0){
+   alert('لا يوجد تكليف لهذا المدرس');
+   await db.auth.signOut();
+   current=null;
+   return;
+  }
+
+  current.grade=assignments[0].class_name;
+  current.section=assignments[0].section;
+  current.subject=assignments[0].subject;
+ }
+
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
  document.getElementById('welcome').textContent='مرحباً، '+current.name;
  document.getElementById('rolelabel').textContent=current.role==='admin'?'صلاحية مدير المدرسة':'مدرس — '+current.subject+' — '+current.grade+' / '+current.section;
  document.getElementById('adminNav').classList.toggle('hidden',current.role!=='admin');
- if(current.role!=='admin'){['grade','section','subject'].forEach(id=>document.getElementById(id).disabled=true);document.getElementById('grade').value=current.grade;document.getElementById('section').value=current.section;}
- refreshAll();showTab('grades',document.querySelector('#adminNav button'));
+
+ if(current.role!=='admin'){
+  ['grade','section','subject'].forEach(id=>document.getElementById(id).disabled=true);
+  document.getElementById('grade').value=current.grade;
+  document.getElementById('section').value=current.section;
+ }
+
+ refreshAll();
+ showTab('grades',document.querySelector('#adminNav button'));
 }
 function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}
 function showTab(id,btn){['grades','students','teachers'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('#adminNav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
