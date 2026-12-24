@@ -6,327 +6,341 @@
 <title>متوسطة شهداء الدجيل للبنين | نظام الدرجات</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#17324d;--blue:#2563eb;--bg:#f3f6fa;--line:#dce4ee;--muted:#64748b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#172033}
-header{background:linear-gradient(120deg,#17324d,#24577c);color:white;padding:24px 18px}
-.wrap{max-width:1100px;margin:auto;padding:18px}
-h1{font-size:22px;margin:0 0 7px}header p{margin:0;color:#dce9f5}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
-button,select,input{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;cursor:pointer}
-button.secondary{background:#e7eef7;color:#17324d}button.danger{background:#b91c1c}
-button:disabled{opacity:.45;cursor:not-allowed}
-.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #17324d0a}
-label{display:block;font-size:13px;color:var(--muted);margin:9px 0 5px}
-input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white}
-.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
-h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
-.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#eaf2ff;color:#1d4ed8;border-radius:30px;padding:5px 10px;font-size:12px}
-.tabs{display:flex;gap:7px;flex-wrap:wrap}.tabs button.active{background:var(--navy);color:white}
-table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:center;font-size:13px}
-th{background:#f5f8fc;color:#334155}td:first-child,th:first-child{text-align:right}
+:root{--navy:#17324d;--blue:#2563eb;--bg:#f3f6fa;--line:#dce4ee;--green:#16834a;--red:#c62828;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#172033}
+header{background:var(--navy);color:#fff;padding:18px 16px}
+header h1{font-size:21px;margin:0 0 6px}
+header p{margin:0;font-size:13px;opacity:.85}
+main{max-width:1150px;margin:20px auto;padding:0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 3px 12px #17324d0a}
+h2{font-size:19px;margin:0 0 14px;color:var(--navy)}
+h3{font-size:16px;margin:12px 0}
+label{display:block;font-size:13px;font-weight:bold;margin:0 0 6px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;min-width:0}
+button{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:11px 16px;font:inherit;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8eef7;color:var(--navy)}
+button.danger{background:var(--red)}
+button.success{background:var(--green)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>*{flex:1}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:#e5edf7;color:var(--navy)}
+.tabs button.active{background:var(--navy);color:#fff}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.status{padding:10px 12px;border-radius:8px;background:#eef4ff;color:#174ea6;margin:10px 0;font-size:13px}
+.error{background:#fff0f0;color:#a11}
+.successmsg{background:#eaf8ef;color:#176b3a}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
-.notice{background:#fff7e6;border:1px solid #f2d28b;color:#7c4a03;padding:12px;border-radius:10px;font-size:13px;line-height:1.7}
-.hidden{display:none!important}.login{max-width:440px;margin:35px auto}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
-@media(max-width:600px){header{padding:18px 14px}.wrap{padding:12px}h1{font-size:18px}.panel{padding:12px}}
+table{border-collapse:collapse;width:100%;min-width:760px;background:#fff}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center;font-size:13px;white-space:nowrap}
+th{background:#f0f4f9;color:var(--navy);position:sticky;top:0}
+td input{width:82px;padding:7px;text-align:center}
+.loginbox{max-width:430px;margin:35px auto}
+.loginbox button{width:100%;margin-top:12px}
+.small{font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-block;background:#eaf0f8;border-radius:20px;padding:5px 10px;font-size:12px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header h1{font-size:18px}.card{padding:12px}}
+@media print{header,.tabs,.no-print,#login,.actions{display:none!important}body{background:#fff}main{max-width:none;margin:0;padding:0}.card{border:0;box-shadow:none}.tablewrap{overflow:visible}table{min-width:0}th,td{font-size:10px;padding:5px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>متوسطة شهداء الدجيل للبنين</h1><p>نظام إدارة الدرجات الإلكتروني</p></div></header>
-<div class="wrap">
-  <div id="login" class="panel login">
-    <h2>تسجيل الدخول</h2>
-    <p class="muted">استخدم البريد الإلكتروني وكلمة المرور المسجلين في النظام.</p>
-    <label>البريد الإلكتروني</label><input id="username" type="email" placeholder="البريد الإلكتروني">
-    <label>كلمة المرور</label><input id="password" type="password" placeholder="كلمة المرور">
-    <button id="loginButton" style="width:100%;margin-top:14px" onclick="login()">دخول</button>
-  </div>
+<header>
+  <h1>متوسطة شهداء الدجيل للبنين</h1>
+  <p>نظام إدارة درجات الطلاب</p>
+</header>
 
-  <div id="app" class="hidden">
-    <div class="panel row" style="align-items:center">
-      <div><b id="welcome">لوحة الإدارة</b><div class="muted" id="rolelabel"></div></div>
-      <button class="secondary" onclick="logout()">تسجيل الخروج</button>
+<main>
+  <section id="login" class="card loginbox">
+    <h2>تسجيل الدخول</h2>
+    <label for="username">البريد الإلكتروني</label>
+    <input id="username" type="email" autocomplete="username" placeholder="أدخل البريد الإلكتروني">
+    <label for="password" style="margin-top:12px">كلمة المرور</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور">
+    <button id="loginBtn" onclick="login()">دخول</button>
+    <div id="loginMessage" class="status hidden"></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <div>
+          <h2 id="welcome" style="margin-bottom:5px">مرحباً</h2>
+          <div id="rolelabel" class="muted"></div>
+        </div>
+        <div style="text-align:left;flex:0 0 auto"><button class="secondary no-print" onclick="logout()">تسجيل الخروج</button></div>
+      </div>
     </div>
 
-    <nav id="adminNav" class="tabs">
-      <button class="active" onclick="showTab('grades',this)">الدرجات</button>
-      <button onclick="showTab('students',this)">الطلاب</button>
-      <button onclick="showTab('teachers',this)">المدرسون والتكليفات</button>
+    <nav class="tabs no-print">
+      <button id="tabGrades" class="active" onclick="showTab('grades')">الدرجات</button>
+      <button id="tabStudents" onclick="showTab('students')">الطلاب</button>
     </nav>
 
-    <section id="grades" class="panel">
-      <h2>سجل الدرجات</h2>
-      <div class="row">
-        <div><label>الصف</label><select id="grade" onchange="refreshAll()"><option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option></select></div>
-        <div><label>الشعبة</label><select id="section" onchange="refreshAll()"><option>أ</option><option>ب</option><option>ج</option><option>د</option></select></div>
-        <div><label>المادة</label><select id="subject" onchange="refreshAll()"></select></div>
+    <section id="gradesPanel" class="card">
+      <h2>درجات الطلاب</h2>
+      <div class="grid no-print">
+        <div><label for="grade">الصف</label><select id="grade" onchange="loadGrades()">
+          <option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option>
+        </select></div>
+        <div><label for="section">الشعبة</label><select id="section" onchange="loadGrades()">
+          <option>أ</option><option>ب</option><option>ج</option><option>د</option>
+        </select></div>
+        <div><label for="subject">المادة</label><select id="subject" onchange="loadGrades()"></select></div>
+        <div><label>&nbsp;</label><button class="secondary" onclick="loadGrades()">تحديث الجدول</button></div>
       </div>
-      <div class="row" style="margin:12px 0"><div><span class="pill" id="assignment"></span></div></div>
-      <div class="notice" style="margin-bottom:12px">السعي السنوي = (الفصل الأول + نصف السنة + الفصل الثاني) ÷ 3. الدرجة النهائية = (السعي السنوي + التحريرية) ÷ 2.</div>
-      <div class="tablewrap"><table>
-        <thead><tr><th>اسم الطالب</th><th>الفصل الأول</th><th>نصف السنة</th><th>الفصل الثاني</th><th>السعي السنوي</th><th>التحريرية</th><th>النهائية</th></tr></thead>
-        <tbody id="gradeRows"><tr><td colspan="7">جارٍ تحميل البيانات...</td></tr></tbody>
-      </table></div>
-      <div class="row" style="margin-top:12px"><button onclick="saveGrades()">حفظ الدرجات</button><button class="secondary" onclick="window.print()">طباعة</button></div>
+      <div id="gradesMessage" class="status hidden"></div>
+      <div class="tablewrap" style="margin-top:14px">
+        <table id="gradesTable">
+          <thead><tr>
+            <th>ت</th><th>اسم الطالب</th><th>الفصل الأول</th><th>نصف السنة</th><th>الفصل الثاني</th><th>السعي السنوي</th><th>التحريرية</th><th>النهائية</th>
+          </tr></thead>
+          <tbody id="gradesBody"><tr><td colspan="8">سجّل الدخول لعرض الطلاب</td></tr></tbody>
+        </table>
+      </div>
+      <div class="actions no-print">
+        <button class="success" onclick="saveGrades()">حفظ الدرجات</button>
+        <button class="secondary" onclick="window.print()">طباعة كشف الدرجات</button>
+      </div>
+      <p class="muted small">السعي السنوي = (الفصل الأول + نصف السنة + الفصل الثاني) ÷ 3. الدرجة النهائية = (السعي السنوي + التحريرية) ÷ 2.</p>
     </section>
 
-    <section id="students" class="panel hidden">
-      <h2>إدارة أسماء الطلاب</h2>
-      <p class="muted">إضافة الطلاب وحذفهم متاحان للمدير فقط.</p>
-      <div class="row">
-        <div><label>الصف</label><select id="sgrade"><option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option></select></div>
-        <div><label>الشعبة</label><select id="ssection"><option>أ</option><option>ب</option><option>ج</option><option>د</option></select></div>
-        <div><label>اسم الطالب</label><input id="studentName" placeholder="اكتب اسم الطالب"></div>
-        <div><button onclick="addStudent()">إضافة الطالب</button></div>
+    <section id="studentsPanel" class="card hidden">
+      <h2>إدارة الطلاب</h2>
+      <div id="studentAdmin" class="no-print">
+        <div class="grid">
+          <div><label for="newStudentName">اسم الطالب</label><input id="newStudentName" placeholder="اسم الطالب"></div>
+          <div><label for="newStudentNumber">رقم الطالب</label><input id="newStudentNumber" placeholder="رقم الطالب"></div>
+          <div><label for="newStudentGrade">الصف</label><select id="newStudentGrade"><option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option></select></div>
+          <div><label for="newStudentSection">الشعبة</label><select id="newStudentSection"><option>أ</option><option>ب</option><option>ج</option><option>د</option></select></div>
+        </div>
+        <div class="actions"><button onclick="addStudent()">إضافة طالب</button></div>
       </div>
-      <div id="studentList" style="margin-top:14px"></div>
+      <div id="studentsMessage" class="status hidden"></div>
+      <div class="tablewrap" style="margin-top:14px">
+        <table><thead><tr><th>ت</th><th>اسم الطالب</th><th>الصف</th><th>الشعبة</th><th>رقم الطالب</th><th class="no-print">إجراء</th></tr></thead>
+        <tbody id="studentsBody"><tr><td colspan="6">لا توجد بيانات معروضة</td></tr></tbody></table>
+      </div>
     </section>
-
-    <section id="teachers" class="panel hidden">
-      <h2>المدرسون والتكليفات</h2>
-      <div class="notice">تسجيل حسابات المدرسين وتحديد تكليفاتهم يتم من جداول Supabase المخصصة لذلك. هذه الصفحة لا تنشئ حسابات دخول حتى لا تُكشف صلاحيات الإدارة داخل المتصفح.</div>
-    </section>
-  </div>
-  <footer>نظام درجات متوسطة شهداء الدجيل للبنين</footer>
-</div>
+  </section>
+</main>
 
 <script>
+/* ضع مفتاح Supabase القابل للنشر داخل علامات التنصيص أدناه فقط. لا تضع مفتاح service_role هنا. */
 const SUPABASE_URL = 'https://pcbxmrjiqtotlnslgxlc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_a3u9WzB-G6F6GfxAjKhE4Q_cAOpifPe ';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const subjects = [
- 'التربية الإسلامية','اللغة العربية','اللغة الإنكليزية','الرياضيات','الأحياء',
- 'الكيمياء','الفيزياء','الأخلاقية','التربية الرياضية','التربية الفنية'
-];
+const subjects = ['التربية الإسلامية','اللغة العربية','اللغة الإنكليزية','الرياضيات','الأحياء','الكيمياء','الفيزياء','الأخلاقية','التربية الرياضية','التربية الفنية'];
 let current = null;
-let currentStudents = [];
-let currentGrades = {};
+let studentsCache = [];
+let gradesCache = [];
 
-function esc(x){return String(x ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function avg(...values){
-  if(values.some(v=>v===null||v===undefined||v==='')) return null;
-  const nums=values.map(Number);
-  if(nums.some(v=>!Number.isFinite(v))) return null;
-  return nums.reduce((a,b)=>a+b,0)/nums.length;
+function el(id){return document.getElementById(id)}
+function showMessage(id, text, type='status'){
+  const box=el(id); box.textContent=text; box.className='status '+(type==='error'?'error':type==='success'?'successmsg':''); box.classList.remove('hidden');
 }
-function val(v){return v===null||v===undefined?'':v;}
+function hideMessage(id){el(id).classList.add('hidden')}
 function fillSubjects(){
-  document.getElementById('subject').innerHTML=subjects.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  el('subject').innerHTML=subjects.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
 }
-function canEdit(){
-  if(!current) return false;
-  if(current.role==='admin') return true;
-  return current.grade===document.getElementById('grade').value &&
-    current.section===document.getElementById('section').value &&
-    current.subject===document.getElementById('subject').value;
-}
-function gradeKey(){
-  return [document.getElementById('grade').value,document.getElementById('section').value,document.getElementById('subject').value].join('|');
-}
-function showTab(id,btn){
-  ['grades','students','teachers'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
-  document.querySelectorAll('#adminNav button').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 async function login(){
-  const email=document.getElementById('username').value.trim();
-  const password=document.getElementById('password').value;
-  if(!email||!password){alert('اكتب البريد الإلكتروني وكلمة المرور');return;}
-  const button=document.getElementById('loginButton');button.disabled=true;
+  const email=el('username').value.trim();
+  const password=el('password').value;
+  if(!email||!password){showMessage('loginMessage','أدخل البريد الإلكتروني وكلمة المرور','error');return;}
+  el('loginBtn').disabled=true; el('loginBtn').textContent='جارٍ الدخول...';
+  hideMessage('loginMessage');
   const {data:authData,error:authError}=await db.auth.signInWithPassword({email,password});
-  button.disabled=false;
-  if(authError){alert('فشل تسجيل الدخول: '+authError.message);return;}
-
+  if(authError){
+    showMessage('loginMessage','فشل تسجيل الدخول: '+authError.message,'error');
+    el('loginBtn').disabled=false;el('loginBtn').textContent='دخول';return;
+  }
   const {data:profile,error:profileError}=await db.from('profiles').select('*').eq('id',authData.user.id).single();
   if(profileError||!profile){
-    alert('خطأ قراءة الملف: '+(profileError?.message||'الحساب غير موجود في profiles'));
-    await db.auth.signOut();return;
+    showMessage('loginMessage','خطأ قراءة الملف: '+(profileError?.message||'الحساب غير موجود في profiles'),'error');
+    await db.auth.signOut();el('loginBtn').disabled=false;el('loginBtn').textContent='دخول';return;
   }
-  current={name:profile.full_name,role:profile.role,teacher_id:profile.teacher_id};
-
+  current={name:profile.full_name||email,role:profile.role,teacher_id:profile.teacher_id};
   if(current.role==='teacher'){
     const {data:assignments,error}=await db.from('assignments').select('*').eq('teacher_id',profile.teacher_id);
     if(error||!assignments||assignments.length===0){
-      alert('لا يوجد تكليف لهذا المدرس: '+(error?.message||''));
-      await db.auth.signOut();current=null;return;
+      showMessage('loginMessage','لا يوجد تكليف لهذا المدرس: '+(error?.message||''),'error');
+      await db.auth.signOut();current=null;el('loginBtn').disabled=false;el('loginBtn').textContent='دخول';return;
     }
     current.grade=assignments[0].class_name;
     current.section=assignments[0].section;
     current.subject=assignments[0].subject;
   }
-
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  document.getElementById('welcome').textContent='مرحباً، '+current.name;
-  document.getElementById('rolelabel').textContent=current.role==='admin'?'صلاحية مدير المدرسة':'مدرس — '+current.subject+' — '+current.grade+' / '+current.section;
-  document.getElementById('adminNav').classList.toggle('hidden',current.role!=='admin');
-
+  el('login').classList.add('hidden');el('app').classList.remove('hidden');
+  el('welcome').textContent='مرحباً، '+current.name;
+  el('rolelabel').textContent=current.role==='admin'?'صلاحية مدير المدرسة':'مدرس — '+current.subject+' — '+current.grade+' / '+current.section;
   if(current.role!=='admin'){
-    ['grade','section','subject'].forEach(id=>document.getElementById(id).disabled=true);
-    document.getElementById('grade').value=current.grade;
-    document.getElementById('section').value=current.section;
+    ['grade','section','subject'].forEach(id=>el(id).disabled=true);
+    el('grade').value=current.grade;el('section').value=current.section;el('subject').value=current.subject;
+    el('studentAdmin').classList.add('hidden');
+  }else{
+    ['grade','section','subject'].forEach(id=>el(id).disabled=false);
+    el('studentAdmin').classList.remove('hidden');
   }
-  await refreshAll();
-  showTab('grades',document.querySelector('#adminNav button'));
+  el('loginBtn').disabled=false;el('loginBtn').textContent='دخول';
+  showTab('grades');await loadGrades();
 }
 async function logout(){
-  await db.auth.signOut();current=null;currentStudents=[];currentGrades={};
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('login').classList.remove('hidden');
-  document.getElementById('password').value='';
+  await db.auth.signOut();current=null;studentsCache=[];gradesCache=[];
+  el('app').classList.add('hidden');el('login').classList.remove('hidden');
+  el('password').value='';el('loginBtn').disabled=false;el('loginBtn').textContent='دخول';
 }
-async function refreshAll(){
-  fillSubjects();
-  if(current&&current.role!=='admin'){
-    document.getElementById('subject').value=current.subject;
-  }
-  document.getElementById('assignment').textContent=current?.role==='admin'
-    ?'كل المواد — وضع المدير':'تكليفك: '+current.subject;
-  await loadStudentsAndGrades();
-  renderStudents();
+function showTab(tab){
+  el('gradesPanel').classList.toggle('hidden',tab!=='grades');
+  el('studentsPanel').classList.toggle('hidden',tab!=='students');
+  el('tabGrades').classList.toggle('active',tab==='grades');
+  el('tabStudents').classList.toggle('active',tab==='students');
+  if(tab==='students')loadStudents();
 }
-async function loadStudentsAndGrades(){
-  const grade=document.getElementById('grade').value;
-  const section=document.getElementById('section').value;
-  const subject=document.getElementById('subject').value;
-  document.getElementById('gradeRows').innerHTML='<tr><td colspan="7">جارٍ تحميل البيانات...</td></tr>';
-
-  const {data:students,error:studentsError}=await db.from('students')
-    .select('id,student_name,class_name,section,student_number')
-    .eq('class_name',grade).eq('section',section)
-    .order('student_name',{ascending:true});
+function getNumber(value){
+  if(value===null||value===undefined||String(value).trim()==='')return null;
+  const n=Number(value);return Number.isFinite(n)?n:null;
+}
+function average(values){
+  if(values.some(v=>v===null))return null;
+  return Math.round((values.reduce((a,b)=>a+b,0)/values.length)*100)/100;
+}
+function calculateRow(row){
+  const annual=average([row.term1,row.midyear,row.term2]);
+  const finalGrade=(annual===null||row.written===null)?null:Math.round(((annual+row.written)/2)*100)/100;
+  row.annual=annual;row.finalGrade=finalGrade;return row;
+}
+async function loadGrades(){
+  if(!current)return;
+  hideMessage('gradesMessage');
+  const grade=el('grade').value, section=el('section').value, subject=el('subject').value;
+  el('gradesBody').innerHTML='<tr><td colspan="8">جارٍ تحميل الطلاب...</td></tr>';
+  let query=db.from('students').select('*').eq('class_name',grade).eq('section',section).order('Sstudent_name');
+  const {data:students,error:studentsError}=await query;
   if(studentsError){
-    currentStudents=[];currentGrades={};
-    document.getElementById('gradeRows').innerHTML=`<tr><td colspan="7">خطأ تحميل الطلاب: ${esc(studentsError.message)}</td></tr>`;
-    return;
+    el('gradesBody').innerHTML='<tr><td colspan="8">تعذر تحميل الطلاب</td></tr>';
+    showMessage('gradesMessage','خطأ تحميل الطلاب: '+studentsError.message,'error');return;
   }
-  currentStudents=students||[];
-  currentGrades={};
-  if(currentStudents.length){
-    const ids=currentStudents.map(s=>s.id);
-    const {data:grades,error:gradesError}=await db.from('grades').select('*')
-      .in('student_id',ids).eq('subject',subject);
-    if(gradesError){
-      document.getElementById('gradeRows').innerHTML=`<tr><td colspan="7">تم تحميل الطلاب، لكن تعذر تحميل الدرجات: ${esc(gradesError.message)}</td></tr>`;
-      return;
-    }
-    (grades||[]).forEach(g=>{currentGrades[g.student_id]=g;});
+  studentsCache=students||[];
+  const {data:gradeRows,error:gradeError}=await db.from('grades').select('*').eq('subject',subject);
+  if(gradeError){
+    el('gradesBody').innerHTML='<tr><td colspan="8">تعذر تحميل الدرجات</td></tr>';
+    showMessage('gradesMessage','خطأ تحميل الدرجات: '+gradeError.message,'error');return;
   }
+  gradesCache=gradeRows||[];
   renderGrades();
 }
 function renderGrades(){
-  const rows=currentStudents;
-  if(!rows.length){
-    document.getElementById('gradeRows').innerHTML='<tr><td colspan="7">لا يوجد طلاب مسجلون في هذا الصف وهذه الشعبة.</td></tr>';
-    return;
-  }
-  document.getElementById('gradeRows').innerHTML=rows.map((student,i)=>{
-    const r=currentGrades[student.id]||{};
-    const a=r['term1-average'],b=r.midyear,c=r['term2-average'],d=r['written-exam'];
-    const annual=avg(a,b,c),final=avg(annual,d);
-    const disabled=canEdit()?'':'disabled';
-    return `<tr>
-      <td>${i+1}. ${esc(student.student_name)}</td>
-      <td><input type="number" min="0" max="100" step="0.01" value="${val(a)}" data-student-id="${student.id}" data-field="term1-average" style="width:82px" ${disabled}></td>
-      <td><input type="number" min="0" max="100" step="0.01" value="${val(b)}" data-student-id="${student.id}" data-field="midyear" style="width:82px" ${disabled}></td>
-      <td><input type="number" min="0" max="100" step="0.01" value="${val(c)}" data-student-id="${student.id}" data-field="term2-average" style="width:82px" ${disabled}></td>
-      <td>${annual===null?'—':annual.toFixed(2)}</td>
-      <td><input type="number" min="0" max="100" step="0.01" value="${val(d)}" data-student-id="${student.id}" data-field="written-exam" style="width:82px" ${disabled}></td>
-      <td>${final===null?'—':final.toFixed(2)}</td>
-    </tr>`;
+  const body=el('gradesBody');
+  if(!studentsCache.length){body.innerHTML='<tr><td colspan="8">لا يوجد طلاب في هذا الصف وهذه الشعبة</td></tr>';return;}
+  const byStudent=new Map();
+  gradesCache.forEach(g=>{if(g.student_id)byStudent.set(g.student_id,g)});
+  body.innerHTML=studentsCache.map((s,i)=>{
+    const g=byStudent.get(s.id)||{};
+    const row=calculateRow({term1:getNumber(g['term1-average']),midyear:getNumber(g.midyear),term2:getNumber(g['term2-average']),written:getNumber(g['written-exam'])});
+    return `<tr data-student="${escapeHtml(s.id)}" data-gradeid="${escapeHtml(g.id||'')}">
+      <td>${i+1}</td><td>${escapeHtml(s.Sstudent_name)}</td>
+      <td><input aria-label="الفصل الأول" type="number" min="0" max="100" step="0.01" class="mark term1" value="${row.term1??''}" oninput="recalcVisible(this)"></td>
+      <td><input aria-label="نصف السنة" type="number" min="0" max="100" step="0.01" class="mark midyear" value="${row.midyear??''}" oninput="recalcVisible(this)"></td>
+      <td><input aria-label="الفصل الثاني" type="number" min="0" max="100" step="0.01" class="mark term2" value="${row.term2??''}" oninput="recalcVisible(this)"></td>
+      <td class="annual">${row.annual??'—'}</td>
+      <td><input aria-label="التحريرية" type="number" min="0" max="100" step="0.01" class="mark written" value="${row.written??''}" oninput="recalcVisible(this)"></td>
+      <td class="final">${row.finalGrade??'—'}</td></tr>`;
   }).join('');
 }
-async function saveGrades(){
-  if(!canEdit()){alert('ليس لديك تكليف بهذه المادة أو الشعبة');return;}
-  if(!currentStudents.length){alert('لا يوجد طلاب لحفظ درجاتهم');return;}
-  const subject=document.getElementById('subject').value;
-  const records={};
-  document.querySelectorAll('#gradeRows input').forEach(input=>{
-    const sid=input.dataset.studentId,field=input.dataset.field;
-    if(!records[sid]) records[sid]={};
-    records[sid][field]=input.value===''?null:Number(input.value);
+function recalcVisible(input){
+  const tr=input.closest('tr');
+  const row=calculateRow({
+    term1:getNumber(tr.querySelector('.term1').value),
+    midyear:getNumber(tr.querySelector('.midyear').value),
+    term2:getNumber(tr.querySelector('.term2').value),
+    written:getNumber(tr.querySelector('.written').value)
   });
-  for(const student of currentStudents){
-    const values=records[student.id]||{};
-    const annual=avg(values['term1-average'],values.midyear,values['term2-average']);
-    const final=avg(annual,values['written-exam']);
+  tr.querySelector('.annual').textContent=row.annual??'—';
+  tr.querySelector('.final').textContent=row.finalGrade??'—';
+}
+async function saveGrades(){
+  if(!current)return;
+  const subject=el('subject').value;
+  const rows=[...el('gradesBody').querySelectorAll('tr[data-student]')];
+  if(!rows.length){showMessage('gradesMessage','لا توجد درجات لحفظها','error');return;}
+  showMessage('gradesMessage','جارٍ حفظ الدرجات...');
+  for(const tr of rows){
+    const studentId=tr.dataset.student;
+    const term1=getNumber(tr.querySelector('.term1').value);
+    const midyear=getNumber(tr.querySelector('.midyear').value);
+    const term2=getNumber(tr.querySelector('.term2').value);
+    const written=getNumber(tr.querySelector('.written').value);
+    const annual=average([term1,midyear,term2]);
+    const finalGrade=(annual===null||written===null)?null:Math.round(((annual+written)/2)*100)/100;
     const payload={
-      student_id:student.id,
-      'student-id':String(student.id),
-      subject:subject,
-      'term1-average':values['term1-average'],
-      midyear:values.midyear,
-      'term2-average':values['term2-average'],
-      'written-exam':values['written-exam'],
+      student_id:studentId,
+      'student-id':String(studentId),
+      'term1-average':term1,
+      midyear:midyear,
+      'term2-average':term2,
+      'written-exam':written,
       'annual-average':annual,
-      'final-grade':final
+      'final-grade':finalGrade,
+      'teacher-id':current.teacher_id||null,
+      subject:subject
     };
-    if(current.teacher_id) payload['teacher-id']=current.teacher_id;
-
-    const {data:existing,error:findError}=await db.from('grades').select('id')
-      .eq('student_id',student.id).eq('subject',subject).limit(1).maybeSingle();
-    if(findError){alert('خطأ فحص درجة الطالب '+student.student_name+': '+findError.message);return;}
+    const existingId=tr.dataset.gradeid;
     let result;
-    if(existing){
-      result=await db.from('grades').update(payload).eq('id',existing.id);
+    if(existingId){
+      result=await db.from('grades').update(payload).eq('id',existingId);
     }else{
-      result=await db.from('grades').insert(payload);
+      const {data:existing,error:findError}=await db.from('grades').select('id').eq('student_id',studentId).eq('subject',subject).limit(1);
+      if(findError){showMessage('gradesMessage','خطأ البحث عن الدرجة: '+findError.message,'error');return;}
+      if(existing&&existing.length){
+        result=await db.from('grades').update(payload).eq('id',existing[0].id);
+      }else{
+        result=await db.from('grades').insert(payload);
+      }
     }
-    if(result.error){
-      alert('تعذر حفظ درجات '+student.student_name+': '+result.error.message);
-      return;
-    }
+    if(result.error){showMessage('gradesMessage','فشل حفظ درجة الطالب: '+result.error.message,'error');return;}
   }
-  alert('تم حفظ الدرجات في قاعدة البيانات بنجاح.');
-  await loadStudentsAndGrades();
+  showMessage('gradesMessage','تم حفظ الدرجات بنجاح','success');
+  await loadGrades();
+}
+async function loadStudents(){
+  if(!current)return;
+  hideMessage('studentsMessage');
+  el('studentsBody').innerHTML='<tr><td colspan="6">جارٍ تحميل الطلاب...</td></tr>';
+  const {data,error}=await db.from('students').select('*').order('class_name').order('section').order('Sstudent_name');
+  if(error){el('studentsBody').innerHTML='<tr><td colspan="6">تعذر تحميل الطلاب</td></tr>';showMessage('studentsMessage','خطأ تحميل الطلاب: '+error.message,'error');return;}
+  const list=data||[];
+  el('studentsBody').innerHTML=list.length?list.map((s,i)=>`<tr>
+    <td>${i+1}</td><td>${escapeHtml(s.Sstudent_name)}</td><td>${escapeHtml(s.class_name)}</td><td>${escapeHtml(s.section)}</td><td>${escapeHtml(s.student_number||'')}</td>
+    <td class="no-print">${current.role==='admin'?`<button class="danger small" onclick="removeStudent('${escapeHtml(s.id)}')">حذف</button>`:'—'}</td></tr>`).join(''):'<tr><td colspan="6">لا يوجد طلاب</td></tr>';
 }
 async function addStudent(){
-  if(current?.role!=='admin'){alert('إضافة الطلاب من صلاحية المدير فقط');return;}
-  const grade=document.getElementById('sgrade').value;
-  const section=document.getElementById('ssection').value;
-  const name=document.getElementById('studentName').value.trim();
-  if(!name){alert('اكتب اسم الطالب');return;}
-  const {data:found,error:findError}=await db.from('students').select('id')
-    .eq('student_name',name).eq('class_name',grade).eq('section',section).limit(1).maybeSingle();
-  if(findError){alert('خطأ فحص الطالب: '+findError.message);return;}
-  if(found){alert('الطالب موجود مسبقاً في هذه الشعبة');return;}
-  const {error}=await db.from('students').insert({
-    student_name:name,class_name:grade,section:section
-  });
-  if(error){alert('تعذرت إضافة الطالب: '+error.message);return;}
-  document.getElementById('studentName').value='';
-  alert('تمت إضافة الطالب إلى قاعدة البيانات.');
-  await renderStudents();
-  await loadStudentsAndGrades();
-}
-async function renderStudents(){
-  const box=document.getElementById('students');
-  if(current?.role!=='admin'){box.classList.add('hidden');return;}
-  box.classList.remove('hidden');
-  const grade=document.getElementById('sgrade').value;
-  const section=document.getElementById('ssection').value;
-  const list=document.getElementById('studentList');
-  list.innerHTML='<p class="muted">جارٍ تحميل الطلاب...</p>';
-  const {data:students,error}=await db.from('students')
-    .select('id,student_name,class_name,section')
-    .eq('class_name',grade).eq('section',section)
-    .order('student_name',{ascending:true});
-  if(error){list.innerHTML=`<p class="muted">خطأ تحميل الطلاب: ${esc(error.message)}</p>`;return;}
-  list.innerHTML=`<h3>${esc(grade)} — الشعبة ${esc(section)}</h3>`+
-    (students?.length?students.map((s,i)=>`<div class="row" style="padding:7px;border-bottom:1px solid #eee"><div>${i+1}. ${esc(s.student_name)}</div><button class="danger" onclick="removeStudent('${s.id}')">حذف</button></div>`).join(''):'<p class="muted">لا يوجد طلاب مضافون.</p>');
+  if(!current||current.role!=='admin')return;
+  const name=el('newStudentName').value.trim();
+  const number=el('newStudentNumber').value.trim();
+  const className=el('newStudentGrade').value;
+  const section=el('newStudentSection').value;
+  if(!name){showMessage('studentsMessage','اكتب اسم الطالب أولاً','error');return;}
+  const {error}=await db.from('students').insert({Sstudent_name:name,class_name:className,section:section,student_number:number||null});
+  if(error){showMessage('studentsMessage','فشل إضافة الطالب: '+error.message,'error');return;}
+  el('newStudentName').value='';el('newStudentNumber').value='';
+  showMessage('studentsMessage','تمت إضافة الطالب بنجاح','success');
+  await loadStudents();
 }
 async function removeStudent(id){
-  if(current?.role!=='admin'){alert('حذف الطلاب من صلاحية المدير فقط');return;}
-  if(!confirm('حذف الطالب من قاعدة البيانات؟'))return;
+  if(!current||current.role!=='admin')return;
+  if(!confirm('متأكد من حذف هذا الطالب؟'))return;
   const {error}=await db.from('students').delete().eq('id',id);
-  if(error){alert('تعذر حذف الطالب: '+error.message);return;}
-  alert('تم حذف الطالب.');
-  await renderStudents();
-  await loadStudentsAndGrades();
+  if(error){showMessage('studentsMessage','فشل حذف الطالب: '+error.message,'error');return;}
+  showMessage('studentsMessage','تم حذف الطالب','success');await loadStudents();
 }
-document.getElementById('sgrade').addEventListener('change',renderStudents);
-document.getElementById('ssection').addEventListener('change',renderStudents);
 fillSubjects();
 </script>
 </body>
