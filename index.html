@@ -79,6 +79,7 @@ td input{width:82px;padding:7px;text-align:center}
     <nav class="tabs no-print">
       <button id="tabGrades" class="active" onclick="showTab('grades')">الدرجات</button>
       <button id="tabStudents" onclick="showTab('students')">الطلاب</button>
+      <button id="tabTeachers" onclick="showTab('teachers')">المدرسون والتكاليف</button>
     </nav>
 
     <section id="gradesPanel" class="card">
@@ -126,13 +127,40 @@ td input{width:82px;padding:7px;text-align:center}
         <tbody id="studentsBody"><tr><td colspan="6">لا توجد بيانات معروضة</td></tr></tbody></table>
       </div>
     </section>
+
+    <section id="teachersPanel" class="card hidden">
+      <h2>إدارة المدرسين وتوزيع التكاليف</h2>
+      <div id="teacherAdmin" class="no-print">
+        <h3>إضافة مدرس</h3>
+        <div class="grid">
+          <div><label for="newTeacherName">اسم المدرس</label><input id="newTeacherName" placeholder="اسم المدرس"></div>
+          <div><label for="newTeacherUsername">اسم المستخدم أو البريد</label><input id="newTeacherUsername" placeholder="اسم المستخدم"></div>
+        </div>
+        <div class="actions"><button onclick="addTeacher()">إضافة المدرس</button></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <h3>توزيع مادة وصف وشعبة</h3>
+        <div class="grid">
+          <div><label for="assignmentTeacher">المدرس</label><select id="assignmentTeacher"></select></div>
+          <div><label for="assignmentGrade">الصف</label><select id="assignmentGrade"><option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option></select></div>
+          <div><label for="assignmentSection">الشعبة</label><select id="assignmentSection"><option>أ</option><option>ب</option><option>ج</option><option>د</option></select></div>
+          <div><label for="assignmentSubject">المادة</label><select id="assignmentSubject"></select></div>
+        </div>
+        <div class="actions"><button onclick="addAssignment()">حفظ التكليف</button><button class="secondary" onclick="loadTeachers()">تحديث القوائم</button></div>
+      </div>
+      <div id="teachersMessage" class="status hidden"></div>
+      <h3>المدرسون</h3>
+      <div class="tablewrap"><table><thead><tr><th>ت</th><th>اسم المدرس</th><th>اسم المستخدم</th></tr></thead><tbody id="teachersBody"><tr><td colspan="3">لا توجد بيانات</td></tr></tbody></table></div>
+      <h3>التكاليف</h3>
+      <div class="tablewrap"><table><thead><tr><th>ت</th><th>المدرس</th><th>الصف</th><th>الشعبة</th><th>المادة</th><th class="no-print">إجراء</th></tr></thead><tbody id="assignmentsBody"><tr><td colspan="6">لا توجد بيانات</td></tr></tbody></table></div>
+      <p class="muted small">إضافة اسم المدرس والتكليف لا تنشئ حساب دخول تلقائياً؛ إنشاء حساب الدخول وربطه بملف المدرس يحتاج إعداداً آمناً منفصلاً.</p>
+    </section>
   </section>
 </main>
 
 <script>
 /* ضع مفتاح Supabase القابل للنشر داخل علامات التنصيص أدناه فقط. لا تضع مفتاح service_role هنا. */
 const SUPABASE_URL = 'https://pcbxmrjiqtotlnslgxlc.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_a3u9WzB-G6F6GfxAjKhE4Q_cAOpifPe ';
+const SUPABASE_KEY = 'sb_publishable_a3u9WzB-G6F6GfxAjKhE4Q_cAOpifPe';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const subjects = ['التربية الإسلامية','اللغة العربية','اللغة الإنكليزية','الرياضيات','الأحياء','الكيمياء','الفيزياء','الأخلاقية','التربية الرياضية','التربية الفنية'];
@@ -181,6 +209,7 @@ async function login(){
   el('login').classList.add('hidden');el('app').classList.remove('hidden');
   el('welcome').textContent='مرحباً، '+current.name;
   el('rolelabel').textContent=current.role==='admin'?'صلاحية مدير المدرسة':'مدرس — '+current.subject+' — '+current.grade+' / '+current.section;
+  el('tabTeachers').classList.toggle('hidden',current.role!=='admin');
   if(current.role!=='admin'){
     ['grade','section','subject'].forEach(id=>el(id).disabled=true);
     el('grade').value=current.grade;el('section').value=current.section;el('subject').value=current.subject;
@@ -200,9 +229,12 @@ async function logout(){
 function showTab(tab){
   el('gradesPanel').classList.toggle('hidden',tab!=='grades');
   el('studentsPanel').classList.toggle('hidden',tab!=='students');
+  el('teachersPanel').classList.toggle('hidden',tab!=='teachers');
   el('tabGrades').classList.toggle('active',tab==='grades');
   el('tabStudents').classList.toggle('active',tab==='students');
+  el('tabTeachers').classList.toggle('active',tab==='teachers');
   if(tab==='students')loadStudents();
+  if(tab==='teachers')loadTeachers();
 }
 function getNumber(value){
   if(value===null||value===undefined||String(value).trim()==='')return null;
@@ -341,6 +373,59 @@ async function removeStudent(id){
   if(error){showMessage('studentsMessage','فشل حذف الطالب: '+error.message,'error');return;}
   showMessage('studentsMessage','تم حذف الطالب','success');await loadStudents();
 }
+
+async function loadTeachers(){
+  if(!current||current.role!=='admin')return;
+  hideMessage('teachersMessage');
+  el('teachersBody').innerHTML='<tr><td colspan="3">جارٍ التحميل...</td></tr>';
+  el('assignmentsBody').innerHTML='<tr><td colspan="6">جارٍ التحميل...</td></tr>';
+  const [{data:teachers,error:teacherError},{data:assignments,error:assignmentError}] = await Promise.all([
+    db.from('teachers').select('id,teacher_name,username').order('teacher_name'),
+    db.from('assignments').select('id,teacher_id,class_name,section,subject').order('class_name').order('section')
+  ]);
+  if(teacherError){showMessage('teachersMessage','خطأ تحميل المدرسين: '+teacherError.message,'error');el('teachersBody').innerHTML='<tr><td colspan="3">تعذر التحميل</td></tr>';return;}
+  if(assignmentError){showMessage('teachersMessage','خطأ تحميل التكاليف: '+assignmentError.message,'error');el('assignmentsBody').innerHTML='<tr><td colspan="6">تعذر التحميل</td></tr>';return;}
+  const list=teachers||[], jobs=assignments||[];
+  el('assignmentTeacher').innerHTML=list.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.teacher_name)}</option>`).join('');
+  el('assignmentSubject').innerHTML=subjects.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  el('teachersBody').innerHTML=list.length?list.map((t,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(t.teacher_name)}</td><td>${escapeHtml(t.username||'')}</td></tr>`).join(''):'<tr><td colspan="3">لا يوجد مدرسون حالياً</td></tr>';
+  el('assignmentsBody').innerHTML=jobs.length?jobs.map((a,i)=>{
+    const t=list.find(x=>x.id===a.teacher_id);
+    return `<tr><td>${i+1}</td><td>${escapeHtml(t?.teacher_name||'مدرس غير معروف')}</td><td>${escapeHtml(a.class_name)}</td><td>${escapeHtml(a.section)}</td><td>${escapeHtml(a.subject)}</td><td class="no-print"><button class="danger small" onclick="removeAssignment('${escapeHtml(a.id)}')">حذف</button></td></tr>`;
+  }).join(''):'<tr><td colspan="6">لا توجد تكاليف حالياً</td></tr>';
+}
+async function addTeacher(){
+  if(!current||current.role!=='admin')return;
+  const teacher_name=el('newTeacherName').value.trim();
+  const username=el('newTeacherUsername').value.trim();
+  if(!teacher_name){showMessage('teachersMessage','اكتب اسم المدرس أولاً','error');return;}
+  const {error}=await db.from('teachers').insert({teacher_name,username:username||null});
+  if(error){showMessage('teachersMessage','فشل إضافة المدرس: '+error.message,'error');return;}
+  el('newTeacherName').value='';el('newTeacherUsername').value='';
+  showMessage('teachersMessage','تمت إضافة المدرس','success');
+  await loadTeachers();
+}
+async function addAssignment(){
+  if(!current||current.role!=='admin')return;
+  const teacher_id=el('assignmentTeacher').value;
+  const class_name=el('assignmentGrade').value;
+  const section=el('assignmentSection').value;
+  const subject=el('assignmentSubject').value;
+  if(!teacher_id){showMessage('teachersMessage','أضف مدرساً أولاً','error');return;}
+  const {error}=await db.from('assignments').insert({teacher_id,class_name,section,subject});
+  if(error){showMessage('teachersMessage','فشل حفظ التكليف: '+error.message,'error');return;}
+  showMessage('teachersMessage','تم حفظ التكليف بنجاح','success');
+  await loadTeachers();
+}
+async function removeAssignment(id){
+  if(!current||current.role!=='admin')return;
+  if(!confirm('متأكد من حذف هذا التكليف؟'))return;
+  const {error}=await db.from('assignments').delete().eq('id',id);
+  if(error){showMessage('teachersMessage','فشل حذف التكليف: '+error.message,'error');return;}
+  showMessage('teachersMessage','تم حذف التكليف','success');
+  await loadTeachers();
+}
+
 fillSubjects();
 </script>
 </body>
