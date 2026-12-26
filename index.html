@@ -240,7 +240,18 @@ async function login(){
 }else{
   el('teacherAssignmentPicker').classList.add('hidden');
   ['grade','section','subject'].forEach(id=>el(id).disabled=false);
+  if(current.role!=='admin'){
+  ['grade','section','subject'].forEach(id=>el(id).disabled=true);
+  el('grade').value=current.grade;
+  el('section').value=current.section;
+  el('subject').value=current.subject;
+  el('teacherAssignmentPicker').classList.toggle('hidden',current.role!=='teacher');
+  el('studentAdmin').classList.add('hidden');
+}else{
+  el('teacherAssignmentPicker').classList.add('hidden');
+  ['grade','section','subject'].forEach(id=>el(id).disabled=false);
   el('studentAdmin').classList.remove('hidden');
+  await loadReportStudents();
 }
 showTab('grades');await loadGrades();
   }catch(error){
