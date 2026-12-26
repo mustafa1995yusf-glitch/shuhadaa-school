@@ -102,6 +102,15 @@ td input{width:82px;padding:7px;text-align:center}
         <div><label for="subject">المادة</label><select id="subject" onchange="loadGrades()"></select></div>
         <div><label>&nbsp;</label><button class="secondary" onclick="loadGrades()">تحديث الجدول</button></div>
       </div>
+      <div id="printHeader" style="display:none;text-align:center;margin-bottom:18px">
+  <h2 style="margin:0 0 8px">جمهورية العراق - وزارة التربية</h2>
+  <h2 style="margin:0 0 8px">متوسطة شهداء الدجيل للبنين</h2>
+  <h3 style="margin:0 0 14px">كشف درجات الطلاب</h3>
+  <p>الصف: <span id="printGrade"></span>
+  &nbsp;&nbsp; الشعبة: <span id="printSection"></span></p>
+  <p>المادة: <span id="printSubject"></span></p>
+  <p>السنة الدراسية: <span id="printYear">2026 - 2027</span></p>
+</div>
       <div id="gradesMessage" class="status hidden"></div>
       <div class="tablewrap" style="margin-top:14px"><table id="gradesTable"><thead><tr><th>ت</th><th>اسم الطالب</th><th>الفصل الأول</th><th>نصف السنة</th><th>الفصل الثاني</th><th>السعي السنوي</th><th>التحريرية</th><th>النهائية</th></tr></thead><tbody id="gradesBody"><tr><td colspan="8">سجّل الدخول لعرض الطلاب</td></tr></tbody></table></div>
       <div class="actions no-print"><button class="success" onclick="saveGrades()">حفظ الدرجات</button><button class="secondary" onclick="window.print()">طباعة كشف الدرجات</button></div>
