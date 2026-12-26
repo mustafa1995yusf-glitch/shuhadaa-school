@@ -78,7 +78,27 @@ td input{width:82px;padding:7px;text-align:center}
     <section id="gradesPanel" class="card">
       <h2>درجات الطلاب</h2>
       <div class="grid no-print">
-        <div id="teacherAssignmentPicker" class="hidden"><label for="assignmentPicker">اختيار التكليف</label><select id="assignmentPicker" onchange="selectTeacherAssignment()"></select></div><div><label for="grade">الصف</label><select id="grade" onchange="loadGrades()">
+        <div id="teacherAssignmentPicker" class="hidden">
+  <label for="assignmentPicker">اختيار التكليف</label>
+  <select id="assignmentPicker" onchange="selectTeacherAssignment()"></select>
+</div>
+<div>
+  <label for="grade">الصف</label>
+  <select id="grade" onchange="loadGrades()">
+    <option>الأول المتوسط</option>
+    <option>الثاني المتوسط</option>
+    <option>الثالث المتوسط</option>
+  </select>
+</div>
+<div>
+  <label for="section">الشعبة</label>
+  <select id="section" onchange="loadGrades()">
+    <option>أ</option>
+    <option>ب</option>
+    <option>ج</option>
+    <option>د</option>
+  </select>
+</div>
         <div><label for="section">الشعبة</label><select id="section" onchange="loadGrades()"><option>أ</option><option>ب</option><option>ج</option><option>د</option></select></div>
         <div><label for="subject">المادة</label><select id="subject" onchange="loadGrades()"></select></div>
         <div><label>&nbsp;</label><button class="secondary" onclick="loadGrades()">تحديث الجدول</button></div>
@@ -179,10 +199,7 @@ async function login(){
   ['grade','section','subject'].forEach(id=>el(id).disabled=false);
   el('studentAdmin').classList.remove('hidden');
 }
-      ['grade','section','subject'].forEach(id=>el(id).disabled=false);
-      el('studentAdmin').classList.remove('hidden');
-    }
-    showTab('grades');await loadGrades();
+showTab('grades');await loadGrades();
   }catch(error){
     await db.auth.signOut();current=null;showMessage('loginMessage','فشل تسجيل الدخول: '+(error.message||String(error)),'error');
   }finally{el('loginBtn').disabled=false;el('loginBtn').textContent='دخول'}
