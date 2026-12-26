@@ -257,7 +257,17 @@ async function addTeacher(){
     if(!data?.success)throw new Error('لم يصل تأكيد إنشاء الحساب من الخادم');
     el('newTeacherName').value='';el('newTeacherUsername').value='';el('newTeacherPassword').value='';
     showMessage('teachersMessage','تم إنشاء حساب المدرس بنجاح. أضف تكليفه الآن.','success');await loadTeachers();
-  }catch(error){showMessage('teachersMessage','فشل إضافة المدرس: '+(error.message||String(error)),'error')}
+  }catch(error){
+console.error('ADD TEACHER ERROR:',error);
+let details=error.message||String(error);
+if(error.context){
+try{
+const body=await error.context.json();
+details=body.details||body.error||JSON.stringify(body);
+}catch(e){}
+}
+showMessage('teachersMessage','فشل إضافة المدرس: '+details,'error');
+}
   finally{btn.disabled=false;btn.textContent='إضافة المدرس'}
 }
 async function addAssignment(){
