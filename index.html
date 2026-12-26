@@ -237,6 +237,9 @@ function calculateRow(row){const annual=average([row.term1,row.midyear,row.term2
 async function loadGrades(){
   if(!current)return;hideMessage('gradesMessage');
   const grade=el('grade').value,section=el('section').value,subject=el('subject').value;
+  el('printGrade').textContent=grade;
+el('printSection').textContent=section;
+el('printSubject').textContent=subject;
   el('gradesBody').innerHTML='<tr><td colspan="8">جارٍ تحميل الطلاب...</td></tr>';
   const {data:students,error:studentsError}=await db.from('students').select('*').eq('class_name',grade).eq('section',section).order('Sstudent_name');
   if(studentsError){el('gradesBody').innerHTML='<tr><td colspan="8">تعذر تحميل الطلاب</td></tr>';showMessage('gradesMessage','خطأ تحميل الطلاب: '+studentsError.message,'error');return}
