@@ -270,8 +270,7 @@ function selectTeacherAssignment(){
 function getNumber(value){if(value===null||value===undefined||String(value).trim()==='')return null;const n=Number(value);return Number.isFinite(n)?n:null}
 function average(values){if(values.some(v=>v===null))return null;return Math.round((values.reduce((a,b)=>a+b,0)/values.length)*100)/100}
 function calculateRow(row){const annual=average([row.term1,row.midyear,row.term2]);const finalGrade=(annual===null||row.written===null)?null:Math.round(((annual+row.written)/2)*100)/100;row.annual=annual;row.finalGrade=finalGrade;return row}
-async function loadGrades(){
-  async function loadReportStudents(){
+async function loadReportStudents(){
   if(!current||current.role!=='admin')return;
   const grade=el('reportGrade').value;
   const section=el('reportSection').value;
@@ -366,6 +365,7 @@ async function loadAdminStudentReport(){
       </table>
     </div>`;
 }
+async function loadGrades(){
   if(!current)return;hideMessage('gradesMessage');
   const grade=el('grade').value,section=el('section').value,subject=el('subject').value;
   el('printGrade').textContent=grade;
