@@ -270,6 +270,101 @@ function getNumber(value){if(value===null||value===undefined||String(value).trim
 function average(values){if(values.some(v=>v===null))return null;return Math.round((values.reduce((a,b)=>a+b,0)/values.length)*100)/100}
 function calculateRow(row){const annual=average([row.term1,row.midyear,row.term2]);const finalGrade=(annual===null||row.written===null)?null:Math.round(((annual+row.written)/2)*100)/100;row.annual=annual;row.finalGrade=finalGrade;return row}
 async function loadGrades(){
+  async function loadReportStudents(){
+  if(!current||current.role!=='admin')return;
+  const grade=el('reportGrade').value;
+  const section=el('reportSection').value;
+  const picker=el('reportStudent');
+  picker.innerHTML='<option value="">جارٍ تحميل الطلاب...</option>';
+  el('adminStudentReportResult').innerHTML='';
+
+  const {data,error}=await db.from('students')
+    .select('id,Sstudent_name')
+    .eq('class_name',grade)
+    .eq('section',section)
+    .order('Sstudent_name');
+
+  if(error){
+    picker.innerHTML='<option value="">تعذر تحميل الطلاب</option>';
+    el('adminStudentReportResult').textContent='خطأ: '+error.message;
+    return;
+  }
+
+  picker.innerHTML='<option value="">اختر الطالب</option>'+
+    (data||[]).map(s=>`<option value="${escapeHtml(s.id)}">${escapeHtml(s.Sstudent_name)}</option>`).join('');
+}
+
+async function loadAdminStudentReport(){
+  if(!current||current.role!=='admin')return;
+  const studentId=el('reportStudent').value;
+  const output=el('adminStudentReportResult');
+
+  if(!studentId){
+    output.textContent='اختَر الطالب أولاً';
+    return;
+  }
+
+  output.textContent='جارٍ تحميل الدرجات...';
+
+  const {data:student,error:studentError}=await db.from('students')
+    .select('*').eq('id',studentId).single();
+
+  if(studentError){
+    output.textContent='خطأ تحميل الطالب: '+studentError.message;
+    return;
+  }
+
+  const {data:rows,error}=await db.from('grades')
+    .select('*').eq('student_id',studentId);
+
+  if(error){
+    output.textContent='خطأ تحميل الدرجات: '+error.message;
+    return;
+  }
+
+  const grades=rows||[];
+  const cell=v=>v===null||v===undefined||v===''?'—':v;
+
+  output.innerHTML=`
+    <div style="text-align:center;margin:20px 0">
+      <h3>متوسطة شهداء الدجيل للبنين</h3>
+      <h3>كشف درجات الطالب بجميع المواد</h3>
+      <p>اسم الطالب: ${escapeHtml(student.Sstudent_name)}</p>
+      <p>الصف: ${escapeHtml(student.class_name)} — الشعبة: ${escapeHtml(student.section)}</p>
+      <p>السنة الدراسية: 2026 - 2027</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ت</th><th>المادة</th><th>الفصل الأول</th>
+            <th>نصف السنة</th><th>الفصل الثاني</th>
+            <th>السعي السنوي</th><th>التحريرية</th><th>النهائية</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${subjects.map((subject,i)=>{
+            const g=grades.find(x=>x.subject===subject);
+            const term1=getNumber(g?.['term1-average']);
+            const midyear=getNumber(g?.midyear);
+            const term2=getNumber(g?.['term2-average']);
+            const written=getNumber(g?.['written-exam']);
+            const calculated=calculateRow({term1,midyear,term2,written});
+            return `<tr>
+              <td>${i+1}</td>
+              <td>${escapeHtml(subject)}</td>
+              <td>${cell(term1)}</td>
+              <td>${cell(midyear)}</td>
+              <td>${cell(term2)}</td>
+              <td>${cell(calculated.annual)}</td>
+              <td>${cell(written)}</td>
+              <td>${cell(calculated.finalGrade)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
   if(!current)return;hideMessage('gradesMessage');
   const grade=el('grade').value,section=el('section').value,subject=el('subject').value;
   el('printGrade').textContent=grade;
