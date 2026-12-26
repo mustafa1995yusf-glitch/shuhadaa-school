@@ -45,7 +45,7 @@ td input{width:82px;padding:7px;text-align:center}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pill{display:inline-block;background:#eaf0f8;border-radius:20px;padding:5px 10px;font-size:12px}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header h1{font-size:18px}.card{padding:12px}}
-@media print{header,.tabs,.no-print,#login,.actions{display:none!important}body{background:#fff}main{max-width:none;margin:0;padding:0}.card{border:0;box-shadow:none}.tablewrap{overflow:visible}table{min-width:0}th,td{font-size:10px;padding:5px}#printHeader{display:block!important}}
+@media print{header,.tabs,.no-print,#login,.actions{display:none!important}body{background:#fff}main{max-width:none;margin:0;padding:0}.card{border:0;box-shadow:none}.tablewrap{overflow:visible}table{min-width:0}th,td{font-size:10px;padding:5px}#printHeader{display:block!important}#printSignatures{display:flex!important}}
 </style>
 </head>
 <body>
@@ -115,6 +115,10 @@ td input{width:82px;padding:7px;text-align:center}
       <div class="tablewrap" style="margin-top:14px"><table id="gradesTable"><thead><tr><th>ت</th><th>اسم الطالب</th><th>الفصل الأول</th><th>نصف السنة</th><th>الفصل الثاني</th><th>السعي السنوي</th><th>التحريرية</th><th>النهائية</th></tr></thead><tbody id="gradesBody"><tr><td colspan="8">سجّل الدخول لعرض الطلاب</td></tr></tbody></table></div>
       <div class="actions no-print"><button class="success" onclick="saveGrades()">حفظ الدرجات</button><button class="secondary" onclick="window.print()">طباعة كشف الدرجات</button></div>
       <p class="muted small">السعي السنوي = (الفصل الأول + نصف السنة + الفصل الثاني) ÷ 3. الدرجة النهائية = (السعي السنوي + التحريرية) ÷ 2.</p>
+      <div id="printSignatures" style="display:none;justify-content:space-between;margin-top:35px;text-align:center">
+  <div>توقيع مدرس المادة<br><br>............................</div>
+  <div>توقيع مدير المدرسة<br><br>............................</div>
+</div>
     </section>
     <section id="studentsPanel" class="card hidden">
       <h2>إدارة الطلاب</h2>
