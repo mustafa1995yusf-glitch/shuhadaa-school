@@ -307,7 +307,7 @@ async function loadAdminStudentReport(){
   output.textContent='جارٍ تحميل الدرجات...';
 
   const {data:student,error:studentError}=await db.from('students')
-    .select('*').eq('id',studentId).single();
+    .select('*').eq('id',studentId).maybeSingle();
 
   if(studentError){
     output.textContent='خطأ تحميل الطالب: '+studentError.message;
