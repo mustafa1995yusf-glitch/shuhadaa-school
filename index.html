@@ -442,7 +442,45 @@ async function addStudent(){
   if(error){showMessage('studentsMessage','فشل إضافة الطالب: '+error.message,'error');return}
   el('newStudentName').value='';el('newStudentNumber').value='';showMessage('studentsMessage','تمت إضافة الطالب بنجاح','success');await loadStudents()
 }
-async function removeStudent(id){if(!current||current.role!=='admin')return;if(!confirm('متأكد من حذف هذا الطالب؟'))return;const {error}=await db.from('students').delete().eq('id',id);if(error){showMessage('studentsMessage','فشل حذف الطالب: '+error.message,'error');return}showMessage('studentsMessage','تم حذف الطالب','success');await loadStudents()}
+async function removeStudent(id){
+  if(!current||current.role!=='admin')return;
+
+  const {data:student,error:studentError}=await db
+    .from('students')
+    .select('Sstudent_name')
+    .eq('id',id)
+    .single();
+
+  if(studentError){
+    showMessage('studentsMessage','تعذر جلب اسم الطالب: '+studentError.message,'error');
+    return;
+  }
+
+  if(!confirm('هل أنت متأكد من حذف الطالب "'+student.Sstudent_name+'" وجميع درجاته نهائياً؟'))return;
+
+  const {error:gradesError}=await db
+    .from('grades')
+    .delete()
+    .eq('student_id',id);
+
+  if(gradesError){
+    showMessage('studentsMessage','فشل حذف درجات الطالب: '+gradesError.message,'error');
+    return;
+  }
+
+  const {error:deleteError}=await db
+    .from('students')
+    .delete()
+    .eq('id',id);
+
+  if(deleteError){
+    showMessage('studentsMessage','حُذفت الدرجات لكن تعذر حذف سجل الطالب: '+deleteError.message,'error');
+    return;
+  }
+
+  showMessage('studentsMessage','تم حذف الطالب وجميع درجاته بنجاح','success');
+  await loadStudents();
+}
 async function loadTeachers(){
   if(!current||current.role!=='admin')return;hideMessage('teachersMessage');el('teachersBody').innerHTML='<tr><td colspan="3">جارٍ التحميل...</td></tr>';el('assignmentsBody').innerHTML='<tr><td colspan="6">جارٍ التحميل...</td></tr>';
   const [{data:teachers,error:teacherError},{data:assignments,error:assignmentError}]=await Promise.all([db.from('teachers').select('id,teacher_name,username').order('teacher_name'),db.from('assignments').select('id,teacher_id,class_name,section,subject').order('class_name').order('section')]);
