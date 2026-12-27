@@ -379,31 +379,148 @@ el('printSubject').textContent=subject;
   if(gradeError){el('gradesBody').innerHTML='<tr><td colspan="8">تعذر تحميل الدرجات</td></tr>';showMessage('gradesMessage','خطأ تحميل الدرجات: '+gradeError.message,'error');return}
   gradesCache=gradeRows||[];renderGrades()
 }
+
 function renderGrades(){
-  const body=el('gradesBody');if(!studentsCache.length){body.innerHTML='<tr><td colspan="8">لا يوجد طلاب في هذا الصف وهذه الشعبة</td></tr>';return}
-  const byStudent=new Map();gradesCache.forEach(g=>{if(g.student_id)byStudent.set(g.student_id,g)});
-  body.innerHTML=studentsCache.map((s,i)=>{const g=byStudent.get(s.id)||{};const row=calculateRow({term1:getNumber(g['term1-average']),midyear:getNumber(g.midyear),term2:getNumber(g['term2-average']),written:getNumber(g['written-exam'])});
-    return `<tr data-student="${escapeHtml(s.id)}" data-gradeid="${escapeHtml(g.id||'')}"><td>${i+1}</td><td>${escapeHtml(s.Sstudent_name)}</td>
-    <td><input aria-label="الفصل الأول" type="number" min="0" max="100" step="0.01" class="mark term1" value="${row.term1??''}" oninput="recalcVisible(this)"></td>
-    <td><input aria-label="نصف السنة" type="number" min="0" max="100" step="0.01" class="mark midyear" value="${row.midyear??''}" oninput="recalcVisible(this)"></td>
-    <td><input aria-label="الفصل الثاني" type="number" min="0" max="100" step="0.01" class="mark term2" value="${row.term2??''}" oninput="recalcVisible(this)"></td>
-    <td class="annual">${row.annual??'—'}</td><td><input aria-label="التحريرية" type="number" min="0" max="100" step="0.01" class="mark written" value="${row.written??''}" oninput="recalcVisible(this)"></td><td class="final">${row.finalGrade??'—'}</td></tr>`}).join('')
-}
-function recalcVisible(input){const tr=input.closest('tr');const row=calculateRow({term1:getNumber(tr.querySelector('.term1').value),midyear:getNumber(tr.querySelector('.midyear').value),term2:getNumber(tr.querySelector('.term2').value),written:getNumber(tr.querySelector('.written').value)});tr.querySelector('.annual').textContent=row.annual??'—';tr.querySelector('.final').textContent=row.finalGrade??'—'}
-async function saveGrades(){
-  if(!current)return;const subject=el('subject').value;const rows=[...el('gradesBody').querySelectorAll('tr[data-student]')];
-  if(!rows.length){showMessage('gradesMessage','لا توجد درجات لحفظها','error');return}showMessage('gradesMessage','جارٍ حفظ الدرجات...');
-  for(const tr of rows){
-    const studentId=tr.dataset.student,term1=getNumber(tr.querySelector('.term1').value),midyear=getNumber(tr.querySelector('.midyear').value),term2=getNumber(tr.querySelector('.term2').value),written=getNumber(tr.querySelector('.written').value);
-    const annual=average([term1,midyear,term2]),finalGrade=(annual===null||written===null)?null:Math.round(((annual+written)/2)*100)/100;
-    const payload={student_id:studentId,'student-id':String(studentId),'term1-average':term1,midyear:midyear,'term2-average':term2,'written-exam':written,'annual-average':annual,'final-grade':finalGrade,'teacher-id':current.teacher_id||null,subject};
-    const existingId=tr.dataset.gradeid;let result;
-    if(existingId)result=await db.from('grades').update(payload).eq('id',existingId);
-    else{const {data:existing,error:findError}=await db.from('grades').select('id').eq('student_id',studentId).eq('subject',subject).limit(1);if(findError){showMessage('gradesMessage','خطأ البحث عن الدرجة: '+findError.message,'error');return}if(existing&&existing.length)result=await db.from('grades').update(payload).eq('id',existing[0].id);else result=await db.from('grades').insert(payload)}
-    if(result.error){showMessage('gradesMessage','فشل حفظ درجة الطالب: '+result.error.message,'error');return}
+  const body=el('gradesBody');
+  if(!studentsCache.length){
+    body.innerHTML='<tr><td colspan="8">لا يوجد طلاب في هذا الصف وهذه الشعبة</td></tr>';
+    return;
   }
-  showMessage('gradesMessage','تم حفظ الدرجات بنجاح','success');await loadGrades()
+
+  const byStudent=new Map();
+  gradesCache.forEach(g=>{
+    if(g.student_id)byStudent.set(g.student_id,g);
+  });
+
+  body.innerHTML=studentsCache.map((s,i)=>{
+    const g=byStudent.get(s.id)||{};
+    const row=calculateRow({
+      term1:getNumber(g['term1-average']),
+      midyear:getNumber(g.midyear),
+      term2:getNumber(g['term2-average']),
+      written:getNumber(g['written-exam'])
+    });
+
+    const teacher=current.role==='teacher';
+    const lock1=teacher&&g['term1-average']!=null?'disabled':'';
+    const lockMid=teacher&&g.midyear!=null?'disabled':'';
+    const lock2=teacher&&g['term2-average']!=null?'disabled':'';
+    const lockWritten=teacher&&g['written-exam']!=null?'disabled':'';
+
+    return `<tr data-student="${escapeHtml(s.id)}" data-gradeid="${escapeHtml(g.id||'')}">
+      <td>${i+1}</td>
+      <td>${escapeHtml(s.Sstudent_name)}</td>
+      <td><input aria-label="الفصل الأول" type="number" min="0" max="100" step="0.01" class="mark term1" value="${row.term1??''}" ${lock1} oninput="recalcVisible(this)"></td>
+      <td><input aria-label="نصف السنة" type="number" min="0" max="100" step="0.01" class="mark midyear" value="${row.midyear??''}" ${lockMid} oninput="recalcVisible(this)"></td>
+      <td><input aria-label="الفصل الثاني" type="number" min="0" max="100" step="0.01" class="mark term2" value="${row.term2??''}" ${lock2} oninput="recalcVisible(this)"></td>
+      <td class="annual">${row.annual??'—'}</td>
+      <td><input aria-label="التحريرية" type="number" min="0" max="100" step="0.01" class="mark written" value="${row.written??''}" ${lockWritten} oninput="recalcVisible(this)"></td>
+      <td class="final">${row.finalGrade??'—'}</td>
+    </tr>`;
+  }).join('');
 }
+
+function recalcVisible(input){const tr=input.closest('tr');const row=calculateRow({term1:getNumber(tr.querySelector('.term1').value),midyear:getNumber(tr.querySelector('.midyear').value),term2:getNumber(tr.querySelector('.term2').value),written:getNumber(tr.querySelector('.written').value)});tr.querySelector('.annual').textContent=row.annual??'—';tr.querySelector('.final').textContent=row.finalGrade??'—'}
+
+async function saveGrades(){
+  if(!current)return;
+
+  const subject=el('subject').value;
+  const rows=[...el('gradesBody').querySelectorAll('tr[data-student]')];
+
+  if(!rows.length){
+    showMessage('gradesMessage','لا توجد درجات لحفظها','error');
+    return;
+  }
+
+  showMessage('gradesMessage','جارٍ حفظ الدرجات...');
+
+  let saved=0;
+
+  for(const tr of rows){
+    const studentId=tr.dataset.student;
+    const term1=getNumber(tr.querySelector('.term1').value);
+    const midyear=getNumber(tr.querySelector('.midyear').value);
+    const term2=getNumber(tr.querySelector('.term2').value);
+    const written=getNumber(tr.querySelector('.written').value);
+
+    if(term1===null&&midyear===null&&term2===null&&written===null)continue;
+
+    let result;
+
+    if(current.role==='teacher'){
+
+      result=await db.rpc('save_teacher_grade_stage',{
+        p_student_id:studentId,
+        p_subject:subject,
+        p_term1:term1,
+        p_midyear:midyear,
+        p_term2:term2,
+        p_written:written
+      });
+
+    }else{
+
+      const annual=average([term1,midyear,term2]);
+      const finalGrade=(annual===null||written===null)
+        ?null
+        :Math.round(((annual+written)/2)*100)/100;
+
+      const payload={
+        student_id:studentId,
+        'student-id':String(studentId),
+        'term1-average':term1,
+        midyear:midyear,
+        'term2-average':term2,
+        'written-exam':written,
+        'annual-average':annual,
+        'final-grade':finalGrade,
+        'teacher-id':current.teacher_id||null,
+        subject
+      };
+
+      const existingId=tr.dataset.gradeid;
+
+      if(existingId){
+        result=await db.from('grades').update(payload).eq('id',existingId);
+      }else{
+        const {data:existing,error:findError}=await db
+          .from('grades')
+          .select('id')
+          .eq('student_id',studentId)
+          .eq('subject',subject)
+          .limit(1);
+
+        if(findError){
+          showMessage('gradesMessage','خطأ البحث عن الدرجة: '+findError.message,'error');
+          return;
+        }
+
+        if(existing&&existing.length){
+          result=await db.from('grades').update(payload).eq('id',existing[0].id);
+        }else{
+          result=await db.from('grades').insert(payload);
+        }
+      }
+    }
+
+    if(result.error){
+      showMessage('gradesMessage','فشل حفظ الدرجات: '+result.error.message,'error');
+      return;
+    }
+
+    saved++;
+  }
+
+  if(saved===0){
+    showMessage('gradesMessage','لا توجد درجات جديدة لإضافتها','error');
+  }else{
+    showMessage('gradesMessage','تم حفظ الدرجات بنجاح','success');
+  }
+
+  await loadGrades();
+}
+
 async function loadStudents(){
   if(!current)return;
   hideMessage('studentsMessage');
