@@ -641,6 +641,46 @@ async function addAssignment(){
   showMessage('teachersMessage','تم حفظ التكليف بنجاح','success');await loadTeachers()
 }
 async function removeAssignment(id){if(!current||current.role!=='admin')return;if(!confirm('متأكد من حذف هذا التكليف؟'))return;const {error}=await db.from('assignments').delete().eq('id',id);if(error){showMessage('teachersMessage','فشل حذف التكليف: '+error.message,'error');return}showMessage('teachersMessage','تم حذف التكليف','success');await loadTeachers()}
+async function changeTeacherPassword(teacherId,teacherName){
+  if(!current||current.role!=='admin')return;
+
+  const newPassword=prompt('أدخل كلمة المرور الجديدة للمدرس: '+teacherName);
+  if(newPassword===null)return;
+
+  if(newPassword.length<8){
+    alert('كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+    return;
+  }
+
+  const confirmPassword=prompt('أعد إدخال كلمة المرور للتأكيد');
+  if(confirmPassword===null)return;
+
+  if(newPassword!==confirmPassword){
+    alert('كلمتا المرور غير متطابقتين');
+    return;
+  }
+
+  if(!confirm('هل تريد تغيير كلمة مرور المدرس '+teacherName+'؟'))return;
+
+  try{
+    showMessage('teachersMessage','جارٍ تغيير كلمة المرور...');
+    const {data,error}=await db.functions.invoke('quick-api',{
+      body:{
+        action:'reset_teacher_password',
+        teacher_id:teacherId,
+        new_password:newPassword
+      }
+    });
+
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    if(!data?.success)throw new Error('لم يصل تأكيد تغيير كلمة المرور');
+
+    showMessage('teachersMessage','تم تغيير كلمة مرور المدرس بنجاح','success');
+  }catch(error){
+    showMessage('teachersMessage','فشل تغيير كلمة المرور: '+error.message,'error');
+  }
+}
 fillSubjects();
 </script>
 </body>
