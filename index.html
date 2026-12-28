@@ -186,7 +186,7 @@ td input{width:82px;padding:7px;text-align:center}
       </div>
       <div id="teachersMessage" class="status hidden"></div>
       <h3>المدرسون</h3>
-      <div class="tablewrap"><table><thead><tr><th>ت</th><th>اسم المدرس</th><th>اسم المستخدم</th></tr></thead><tbody id="teachersBody"><tr><td colspan="3">لا توجد بيانات</td></tr></tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>ت</th><th>اسم المدرس</th><th>اسم المستخدم</th><th>إجراء</th></tr></thead><tbody id="teachersBody"><tr><td colspan="4">لا توجد بيانات</td></tr></tbody></table></div>
       <h3>التكاليف</h3>
       <div class="tablewrap"><table><thead><tr><th>ت</th><th>المدرس</th><th>الصف</th><th>الشعبة</th><th>المادة</th><th class="no-print">إجراء</th></tr></thead><tbody id="assignmentsBody"><tr><td colspan="6">لا توجد بيانات</td></tr></tbody></table></div>
       <p class="muted small">حساب المدرس يُنشأ بأمان عبر Supabase Auth، ويُسجّل دخوله باسم المستخدم وكلمة المرور.</p>
@@ -603,7 +603,7 @@ async function loadTeachers(){
   if(teacherError){showMessage('teachersMessage','خطأ تحميل المدرسين: '+teacherError.message,'error');el('teachersBody').innerHTML='<tr><td colspan="3">تعذر التحميل</td></tr>';return}
   if(assignmentError){showMessage('teachersMessage','خطأ تحميل التكاليف: '+assignmentError.message,'error');el('assignmentsBody').innerHTML='<tr><td colspan="6">تعذر التحميل</td></tr>';return}
   const list=teachers||[],jobs=assignments||[];el('assignmentTeacher').innerHTML=list.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.teacher_name)}</option>`).join('');el('assignmentSubject').innerHTML=subjects.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-  el('teachersBody').innerHTML=list.length?list.map((t,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(t.teacher_name)}</td><td>${escapeHtml(t.username||'')}</td></tr>`).join(''):'<tr><td colspan="3">لا يوجد مدرسون حالياً</td></tr>';
+  el('teachersBody').innerHTML=list.length?list.map((t,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(t.teacher_name)}</td><td>${escapeHtml(t.username||'')}</td><td><button class="secondary small" onclick="changeTeacherPassword('${escapeHtml(t.id)}','${escapeHtml(t.teacher_name)}')">تغيير كلمة المرور</button></td></tr>`).join(''):'<tr><td colspan="4">لا يوجد مدرسون حالياً</td></tr>';
   el('assignmentsBody').innerHTML=jobs.length?jobs.map((a,i)=>{const t=list.find(x=>x.id===a.teacher_id);return `<tr><td>${i+1}</td><td>${escapeHtml(t?.teacher_name||'مدرس غير معروف')}</td><td>${escapeHtml(a.class_name)}</td><td>${escapeHtml(a.section)}</td><td>${escapeHtml(a.subject)}</td><td class="no-print"><button class="danger small" onclick="removeAssignment('${escapeHtml(a.id)}')">حذف</button></td></tr>`}).join(''):'<tr><td colspan="6">لا توجد تكاليف حالياً</td></tr>'
 }
 async function addTeacher(){
