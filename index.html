@@ -197,7 +197,7 @@ td input{width:82px;padding:7px;text-align:center}
 const SUPABASE_URL = 'https://pcbxmrjiqtotlnslgxlc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_a3u9WzB-G6F6GfxAjKhE4Q_cAOpifPe';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const subjects = ['التربية الإسلامية','اللغة العربية','اللغة الإنكليزية','الرياضيات','الأحياء','الكيمياء','الفيزياء','الأخلاقية','التربية الرياضية','التربية الفنية'];
+const subjects = ['التربية الإسلامية','اللغة العربية','اللغة الإنكليزية','الرياضيات','الاجتماعيات','الأحياء','الكيمياء','الفيزياء','الأخلاقية','التربية الرياضية','التربية الفنية'];
 let current = null, studentsCache = [], gradesCache = [];
 function el(id){return document.getElementById(id)}
 function showMessage(id,text,type='status'){const box=el(id);box.textContent=text;box.className='status '+(type==='error'?'error':type==='success'?'successmsg':'');box.classList.remove('hidden')}
